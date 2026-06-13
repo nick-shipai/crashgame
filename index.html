@@ -1,0 +1,3066 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0,user-scalable=no">
+    <title>Crash - Provably Fair</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box
+        }
+
+        :root {
+            --bg: #070b14;
+            --bg2: #0d1225;
+            --card: rgba(255, 255, 255, 0.04);
+            --card-h: rgba(255, 255, 255, 0.07);
+            --bd: rgba(255, 255, 255, 0.08);
+            --bd-l: rgba(255, 255, 255, 0.14);
+            --gold: #f0b90b;
+            --gold-d: #c4940a;
+            --gold-l: #fcd535;
+            --green: #0ecb81;
+            --red: #f6465d;
+            --cyan: #1e88e5;
+            --purp: #7c3aed;
+            --txt: #fff;
+            --txt2: rgba(255, 255, 255, 0.6);
+            --txt3: rgba(255, 255, 255, 0.35);
+            --r: 12px;
+            --rs: 8px;
+            --rl: 16px;
+            --sh: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        html,
+        body {
+            height: 100%;
+            overflow-x: hidden
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: var(--txt);
+            min-height: 100vh;
+            background-image: radial-gradient(ellipse at 20% 20%, rgba(240, 185, 11, 0.04) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 80%, rgba(124, 58, 237, 0.03) 0%, transparent 60%);
+        }
+
+        ::selection {
+            background: var(--gold);
+            color: var(--bg)
+        }
+
+        ::-webkit-scrollbar {
+            width: 3px;
+            height: 3px
+        }
+
+        ::-webkit-scrollbar-track {
+            background: transparent
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px
+        }
+
+        .app {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 12px 16px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            gap: 12px
+        }
+
+        /* Header */
+        .hd {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 20px;
+            background: var(--card);
+            border: 1px solid var(--bd);
+            border-radius: var(--rl);
+            backdrop-filter: blur(20px);
+            gap: 12px
+        }
+
+        .lg {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-shrink: 0
+        }
+
+        .lg-i {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-d));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 17px;
+            color: var(--bg);
+            box-shadow: 0 0 18px rgba(240, 185, 11, 0.2)
+        }
+
+        .lg-t {
+            font-weight: 800;
+            font-size: 18px;
+            letter-spacing: 1.5px;
+            background: linear-gradient(135deg, var(--gold), var(--gold-l));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text
+        }
+
+        .lg-b {
+            font-size: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 2px 7px;
+            border-radius: 3px;
+            background: rgba(240, 185, 11, 0.1);
+            border: 1px solid rgba(240, 185, 11, 0.2);
+            -webkit-text-fill-color: var(--gold);
+            color: var(--gold)
+        }
+
+        .hd-r {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+            flex-wrap: wrap;
+            justify-content: flex-end
+        }
+
+        .bal-w {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: var(--rs);
+            border: 1px solid var(--bd);
+            transition: all .3s
+        }
+
+        .bal-w.shk {
+            animation: bsh .4s ease
+        }
+
+        @keyframes bsh {
+
+            0%,
+            100% {
+                transform: translateX(0)
+            }
+
+            20% {
+                transform: translateX(-5px)
+            }
+
+            40% {
+                transform: translateX(5px)
+            }
+
+            60% {
+                transform: translateX(-3px)
+            }
+
+            80% {
+                transform: translateX(3px)
+            }
+        }
+
+        .bal-l {
+            font-size: 9px;
+            font-weight: 500;
+            color: var(--txt2);
+            text-transform: uppercase;
+            letter-spacing: 0.5px
+        }
+
+        .bal-a {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--gold);
+            font-family: 'JetBrains Mono', monospace
+        }
+
+        .bal-c {
+            font-size: 12px;
+            color: var(--gold-l);
+            font-weight: 600
+        }
+
+        .hd-btn {
+            padding: 6px 12px;
+            border-radius: var(--rs);
+            border: 1px solid var(--bd);
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--txt2);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            font-family: 'Inter', sans-serif;
+            white-space: nowrap
+        }
+
+        .hd-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--txt);
+            border-color: var(--bd-l)
+        }
+
+        .hd-btn.gold {
+            color: var(--gold);
+            border-color: rgba(240, 185, 11, 0.25);
+            background: rgba(240, 185, 11, 0.08)
+        }
+
+        .hd-btn.gold:hover {
+            background: rgba(240, 185, 11, 0.14)
+        }
+
+        /* Top Row - Graph + Winners */
+        .tr {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 12px
+        }
+
+        /* Graph Panel (left) */
+        .gp {
+            background: var(--card);
+            border: 1px solid var(--bd);
+            border-radius: var(--rl);
+            backdrop-filter: blur(20px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            position: relative;
+            height: 400px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.3);
+            transition: box-shadow .5s
+        }
+
+        .gp.flying {
+            box-shadow: 0 0 80px rgba(240, 185, 11, 0.08), 0 0 160px rgba(240, 185, 11, 0.04);
+            border-color: rgba(240, 185, 11, 0.15)
+        }
+
+        .gp.crashed {
+            box-shadow: 0 0 60px rgba(246, 70, 93, 0.06);
+            border-color: rgba(246, 70, 93, 0.12)
+        }
+
+        .gcw {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            min-height: 200px;
+            max-height: 100%;
+        }
+
+        .gcw canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            top: 0;
+            left: 0
+        }
+
+        .mo {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 5;
+            pointer-events: none;
+            width: 100%;
+            padding: 0 16px;
+            transition: opacity .35s
+        }
+
+        .mv {
+            font-size: 72px;
+            font-weight: 900;
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 1;
+            letter-spacing: -1px;
+            transition: color .3s, transform .2s, text-shadow .3s;
+            text-shadow: 0 0 60px rgba(240, 185, 11, 0.15)
+        }
+
+        .mv.scale {
+            animation: mvScale .12s ease
+        }
+
+        @keyframes mvScale {
+            0% {
+                transform: scale(1)
+            }
+
+            50% {
+                transform: scale(1.04)
+            }
+
+            100% {
+                transform: scale(1)
+            }
+        }
+
+        .mv .x {
+            font-size: 32px;
+            font-weight: 600;
+            opacity: 0.4
+        }
+
+        .mv.run {
+            color: var(--gold);
+            text-shadow: 0 0 60px rgba(240, 185, 11, 0.25), 0 0 120px rgba(240, 185, 11, 0.1);
+            animation: mvGlow 1.5s ease-in-out infinite alternate
+        }
+
+        @keyframes mvGlow {
+            from {
+                text-shadow: 0 0 40px rgba(240, 185, 11, 0.2), 0 0 80px rgba(240, 185, 11, 0.05)
+            }
+
+            to {
+                text-shadow: 0 0 70px rgba(240, 185, 11, 0.35), 0 0 140px rgba(240, 185, 11, 0.12)
+            }
+        }
+
+        .mv.high {
+            color: #ff9900;
+            text-shadow: 0 0 60px rgba(255, 153, 0, 0.3), 0 0 120px rgba(255, 153, 0, 0.12)
+        }
+
+        .mv.ultra {
+            color: #ff4400;
+            text-shadow: 0 0 60px rgba(255, 68, 0, 0.3), 0 0 140px rgba(255, 68, 0, 0.15);
+            animation: mvPulse .6s ease-in-out infinite alternate
+        }
+
+        @keyframes mvPulse {
+            from {
+                transform: scale(1)
+            }
+
+            to {
+                transform: scale(1.05)
+            }
+        }
+
+        .mv.crash {
+            color: var(--red);
+            text-shadow: 0 0 60px rgba(246, 70, 93, 0.4), 0 0 140px rgba(246, 70, 93, 0.15)
+        }
+
+        .mv.wait {
+            color: var(--txt2);
+            font-size: 18px;
+            font-weight: 600;
+            letter-spacing: 0
+        }
+
+        .mv.bet {
+            font-size: 36px;
+            font-weight: 800;
+            color: var(--gold);
+            letter-spacing: 0
+        }
+
+        .ml {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--txt2);
+            margin-top: 6px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            opacity: 0.85
+        }
+
+        .ml .hl {
+            color: var(--gold);
+            font-weight: 700
+        }
+
+        .ml .co {
+            color: var(--green);
+            font-weight: 700
+        }
+
+        .pc {
+            position: absolute;
+            top: 14px;
+            left: 14px;
+            z-index: 5;
+            pointer-events: none;
+            display: flex;
+            flex-direction: column;
+            gap: 2px
+        }
+
+        .pc-l {
+            font-size: 8px;
+            color: var(--txt3);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 600
+        }
+
+        .pc-v {
+            font-size: 13px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace
+        }
+
+        .pc-v.r {
+            color: var(--red)
+        }
+
+        .pc-v.g {
+            color: var(--green)
+        }
+
+        .gs {
+            position: absolute;
+            top: 14px;
+            right: 14px;
+            z-index: 5;
+            pointer-events: none;
+            padding: 5px 16px;
+            border-radius: 20px;
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            transition: all .3s;
+            backdrop-filter: blur(10px)
+        }
+
+        .gs.b {
+            background: rgba(240, 185, 11, 0.1);
+            color: var(--gold);
+            border: 1px solid rgba(240, 185, 11, 0.2)
+        }
+
+        .gs.c {
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--txt2);
+            border: 1px solid var(--bd)
+        }
+
+        .gs.f {
+            background: rgba(240, 185, 11, 0.1);
+            color: var(--gold);
+            border: 1px solid rgba(240, 185, 11, 0.2);
+            animation: sp 1.2s ease-in-out infinite
+        }
+
+        @keyframes sp {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: 0.6
+            }
+        }
+
+        .gs.cr {
+            background: rgba(246, 70, 93, 0.12);
+            color: var(--red);
+            border: 1px solid rgba(246, 70, 93, 0.25)
+        }
+
+        .gh {
+            position: absolute;
+            bottom: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 5;
+            pointer-events: none;
+            font-size: 10px;
+            color: var(--txt3);
+            font-family: 'JetBrains Mono', monospace
+        }
+
+        .bcm {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 5;
+            pointer-events: none;
+            padding: 4px 14px;
+            border-radius: 20px;
+            background: rgba(246, 70, 93, 0.08);
+            border: 1px solid rgba(246, 70, 93, 0.18);
+            color: var(--red);
+            font-size: 10px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            opacity: 0;
+            transition: opacity .3s
+        }
+
+        .bcm.s {
+            opacity: 1
+        }
+
+        /* Round Info Bar */
+        .rib {
+            display: flex;
+            align-items: center;
+            gap: 0;
+            padding: 5px 14px;
+            background: rgba(0, 0, 0, 0.3);
+            border-top: 1px solid var(--bd);
+            overflow-x: auto;
+            flex-shrink: 0
+        }
+
+        .rib::-webkit-scrollbar {
+            height: 2px
+        }
+
+        .ri {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding: 0 10px;
+            border-right: 1px solid var(--bd);
+            white-space: nowrap
+        }
+
+        .ri:last-child {
+            border-right: none
+        }
+
+        .ri-l {
+            font-size: 7px;
+            color: var(--txt3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 600
+        }
+
+        .ri-v {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--txt2)
+        }
+
+        .ri-v.m {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 9px
+        }
+
+        .ri-v.gd {
+            color: var(--gold)
+        }
+
+        .ri-v.gn {
+            color: var(--green)
+        }
+
+        .ri-v.rd {
+            color: var(--red)
+        }
+
+        /* Recent Winners Panel (right in top row) */
+        .rp {
+            background: var(--card);
+            border: 1px solid var(--bd);
+            border-radius: var(--rl);
+            backdrop-filter: blur(20px);
+            padding: 12px 14px;
+            display: flex;
+            height: 100%;
+            flex-direction: column;
+            min-height: 0
+        }
+
+        .rp .rh {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px;
+            flex-shrink: 0
+        }
+
+        .rp .rh .rt {
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--txt2);
+            text-transform: uppercase;
+            letter-spacing: 1px
+        }
+
+        .rp .rh .rb {
+            font-size: 6px;
+            padding: 2px 5px;
+            border-radius: 3px;
+            background: rgba(240, 185, 11, 0.08);
+            color: var(--gold);
+            font-family: 'JetBrains Mono', monospace
+        }
+
+        .rp .al {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            overflow-y: auto;
+            max-height: 210px;
+            min-height: 100px;
+            padding-right: 3px
+        }
+
+        .rp .al::-webkit-scrollbar {
+            width: 2px
+        }
+
+        .rp .ai {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 7px;
+            border-radius: 4px;
+            font-size: 9px;
+            background: rgba(255, 255, 255, 0.02);
+            animation: aii .3s ease;
+            flex-shrink: 0
+        }
+
+        .rp .ai.hl-item {
+            border: 1px solid rgba(240, 185, 11, 0.08);
+            background: rgba(240, 185, 11, 0.03)
+        }
+
+        @keyframes aii {
+            from {
+                opacity: 0;
+                transform: translateY(-4px)
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0)
+            }
+        }
+
+        .rp .ad {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            flex-shrink: 0
+        }
+
+        .rp .ad.gn {
+            background: var(--green);
+            box-shadow: 0 0 6px rgba(14, 203, 129, 0.5)
+        }
+
+        .rp .ad.rd {
+            background: var(--red);
+            box-shadow: 0 0 6px rgba(246, 70, 93, 0.5)
+        }
+
+        .rp .ad.gd {
+            background: var(--gold);
+            box-shadow: 0 0 6px rgba(240, 185, 11, 0.5)
+        }
+
+        .rp .at {
+            color: var(--txt2);
+            flex: 1;
+            line-height: 1.3;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            font-size: 9px
+        }
+
+        .rp .at strong {
+            color: var(--txt);
+            font-weight: 600
+        }
+
+        .rp .at .hl {
+            color: var(--gold);
+            font-weight: 600
+        }
+
+        .rp .at .ls {
+            color: var(--red);
+            font-weight: 600
+        }
+
+        .rp .at .wn {
+            color: var(--green);
+            font-weight: 600
+        }
+
+        .rp .ats {
+            font-size: 6px;
+            color: var(--txt3);
+            white-space: nowrap;
+            flex-shrink: 0
+        }
+
+        /* Betting Panel - Full Width */
+        .bp {
+            background: var(--card);
+            border: 1px solid var(--bd);
+            border-radius: var(--rl);
+            backdrop-filter: blur(20px);
+            padding: 16px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .bp .bb {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 2px
+        }
+
+        .bp .bb .bt {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--txt2);
+            text-transform: uppercase;
+            letter-spacing: 1px
+        }
+
+        .bp .bb .br {
+            font-size: 9px;
+            color: var(--txt3);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500
+        }
+
+        .bp-bal {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 14px;
+            background: rgba(240, 185, 11, 0.06);
+            border: 1px solid rgba(240, 185, 11, 0.1);
+            border-radius: var(--rs)
+        }
+
+        .bp-bal .bl {
+            font-size: 9px;
+            color: var(--txt3);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            font-weight: 500
+        }
+
+        .bp-bal .bv {
+            font-size: 19px;
+            font-weight: 700;
+            color: var(--gold);
+            font-family: 'JetBrains Mono', monospace
+        }
+
+        .big {
+            position: relative
+        }
+
+        .bi {
+            width: 100%;
+            padding: 12px 56px 12px 14px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid var(--bd);
+            border-radius: var(--rs);
+            color: var(--txt);
+            font-size: 20px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            outline: none;
+            transition: all .25s, box-shadow .25s
+        }
+
+        .bi:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 4px rgba(240, 185, 11, 0.08)
+        }
+
+        .bi:disabled {
+            opacity: 0.35;
+            cursor: not-allowed;
+            border-color: var(--bd)
+        }
+
+        .bi.err {
+            border-color: var(--red);
+            box-shadow: 0 0 0 4px rgba(246, 70, 93, 0.08)
+        }
+
+        .bi::selection {
+            background: var(--gold);
+            color: var(--bg)
+        }
+
+        .bc {
+            position: absolute;
+            right: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--txt3);
+            pointer-events: none
+        }
+
+        .bq {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px
+        }
+
+        .bq button {
+            padding: 8px 0;
+            border-radius: var(--rs);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--bd);
+            color: var(--txt2);
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            font-family: 'Inter', sans-serif
+        }
+
+        .bq button:hover {
+            background: rgba(240, 185, 11, 0.08);
+            color: var(--gold);
+            border-color: rgba(240, 185, 11, 0.2);
+            transform: translateY(-1px)
+        }
+
+        .bq button:active {
+            transform: scale(0.94)
+        }
+
+        .bq button:disabled {
+            opacity: 0.2;
+            cursor: not-allowed;
+            transform: none
+        }
+
+        .em {
+            font-size: 10px;
+            color: var(--red);
+            font-weight: 500;
+            min-height: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all .3s
+        }
+
+        .em.s {
+            max-height: 28px
+        }
+
+        .b1 {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: var(--rs);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all .25s;
+            font-family: 'Inter', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px
+        }
+
+        .b1:active {
+            transform: scale(0.97)
+        }
+
+        .b1.pb {
+            background: linear-gradient(135deg, var(--gold), var(--gold-d));
+            color: var(--bg);
+            box-shadow: 0 4px 24px rgba(240, 185, 11, 0.25)
+        }
+
+        .b1.pb:hover:not(:disabled) {
+            box-shadow: 0 8px 36px rgba(240, 185, 11, 0.35);
+            transform: translateY(-2px)
+        }
+
+        .b1.pb:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none
+        }
+
+        .b1.co {
+            background: linear-gradient(135deg, var(--green), #0a9e6a);
+            color: #fff;
+            box-shadow: 0 4px 24px rgba(14, 203, 129, 0.25);
+            animation: pco 1.4s ease-in-out infinite
+        }
+
+        .b1.co:hover {
+            box-shadow: 0 8px 36px rgba(14, 203, 129, 0.35);
+            transform: translateY(-2px)
+        }
+
+        .b1.co:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+            transform: none;
+            animation: none
+        }
+
+        @keyframes pco {
+
+            0%,
+            100% {
+                box-shadow: 0 4px 20px rgba(14, 203, 129, 0.25)
+            }
+
+            50% {
+                box-shadow: 0 4px 44px rgba(14, 203, 129, 0.4)
+            }
+        }
+
+        .b1.bc2 {
+            background: rgba(255, 255, 255, 0.05);
+            color: var(--txt3);
+            cursor: not-allowed;
+            border: 1px solid var(--bd)
+        }
+
+        .b1.cod {
+            background: rgba(14, 203, 129, 0.1);
+            color: var(--green);
+            cursor: default;
+            border: 1px solid rgba(14, 203, 129, 0.2)
+        }
+
+        .bp-row {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: auto
+        }
+
+        /* Premium Auto Cashout Block */
+        .acw {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--bd);
+            border-radius: var(--rs);
+            padding: 12px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            transition: all .3s
+        }
+
+        .acw.on {
+            border-color: rgba(240, 185, 11, 0.25);
+            background: rgba(240, 185, 11, 0.05);
+            box-shadow: 0 0 20px rgba(240, 185, 11, 0.06)
+        }
+
+        .acw .acl {
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--txt2);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between
+        }
+
+        .acw .acl .aclb {
+            font-size: 8px;
+            font-weight: 500;
+            color: var(--txt3);
+            letter-spacing: 0
+        }
+
+        .acw .aci {
+            display: flex;
+            gap: 6px;
+            align-items: center
+        }
+
+        .acw .aci input.ac-ipt {
+            flex: 1;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1.5px solid var(--bd);
+            border-radius: var(--rs);
+            color: var(--txt);
+            font-size: 15px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            outline: none;
+            text-align: center;
+            transition: border-color .2s, box-shadow .2s;
+            min-width: 0
+        }
+
+        .acw .aci input.ac-ipt:focus {
+            border-color: var(--gold);
+            box-shadow: 0 0 0 3px rgba(240, 185, 11, 0.06)
+        }
+
+        .acw .aci input.ac-ipt:disabled {
+            opacity: 0.35
+        }
+
+        .ac-chance {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--green);
+            text-align: center;
+            letter-spacing: 0.3px;
+            min-height: 16px;
+            transition: color .2s
+        }
+
+        .ac-chance.low {
+            color: var(--red)
+        }
+
+        .ac-chance.mid {
+            color: var(--gold)
+        }
+
+        .acw .ac-btns {
+            display: flex;
+            gap: 6px
+        }
+
+        .acw .ac-btns button {
+            flex: 1;
+            padding: 6px 0;
+            border-radius: var(--rs);
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--bd);
+            color: var(--txt2);
+            font-size: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all .2s;
+            font-family: 'Inter', sans-serif
+        }
+
+        .acw .ac-btns button:hover {
+            background: rgba(240, 185, 11, 0.08);
+            color: var(--gold);
+            border-color: rgba(240, 185, 11, 0.2)
+        }
+
+        .acw .ac-btns button:active {
+            transform: scale(0.95)
+        }
+
+        .acw .ac-btns button:disabled {
+            opacity: 0.2;
+            cursor: not-allowed;
+            transform: none
+        }
+
+        .acw .ac-toggle {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            justify-content: flex-end
+        }
+
+        .acw .ac-toggle .ac-tl {
+            font-size: 9px;
+            font-weight: 500;
+            color: var(--txt3)
+        }
+
+        .acw .ac-toggle .ac-tl.on {
+            color: var(--gold);
+            font-weight: 600
+        }
+
+        /* Toggle */
+        .act {
+            position: relative;
+            width: 32px;
+            height: 18px;
+            border-radius: 9px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            cursor: pointer;
+            transition: all .2s;
+            flex-shrink: 0
+        }
+
+        .act.on {
+            background: var(--gold)
+        }
+
+        .act::after {
+            content: '';
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #fff;
+            transition: all .2s
+        }
+
+        .act.on::after {
+            left: 16px
+        }
+
+        .act:disabled {
+            opacity: 0.25;
+            cursor: not-allowed
+        }
+
+        /* Auto Bet - Simple */
+        .abw {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: var(--rs);
+            border: 1px solid var(--bd)
+        }
+
+        .abw label {
+            font-size: 9px;
+            color: var(--txt2);
+            font-weight: 500;
+            white-space: nowrap
+        }
+
+        .abw input[type=number] {
+            width: 36px;
+            padding: 3px 5px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--bd);
+            border-radius: 4px;
+            color: var(--txt);
+            font-size: 11px;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            outline: none;
+            text-align: center
+        }
+
+        .abw input:focus {
+            border-color: var(--gold)
+        }
+
+        .abw input:disabled {
+            opacity: 0.35
+        }
+
+        .abw .ab-stat {
+            font-size: 9px;
+            color: var(--txt3);
+            font-family: 'JetBrains Mono', monospace;
+            white-space: nowrap;
+            min-width: 18px;
+            text-align: right
+        }
+
+        .prs {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap
+        }
+
+        .prs button {
+            flex: 1;
+            padding: 5px 6px;
+            border-radius: var(--rs);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--bd);
+            color: var(--txt3);
+            font-size: 9px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all .2s;
+            font-family: 'Inter', sans-serif;
+            white-space: nowrap;
+            text-align: center;
+            min-width: 0
+        }
+
+        .prs button:hover {
+            background: rgba(240, 185, 11, 0.06);
+            color: var(--gold);
+            border-color: rgba(240, 185, 11, 0.15)
+        }
+
+        .prs button:disabled {
+            opacity: 0.2;
+            cursor: not-allowed
+        }
+
+        .prs button.sv {
+            color: var(--gold);
+            border-color: rgba(240, 185, 11, 0.2)
+        }
+
+        /* Bottom Row - Betting + History + Stats */
+        .bottoms {
+            display: grid;
+            grid-template-columns: 30% 1fr 1fr;
+            gap: 10px;
+            align-items: start
+        }
+
+        /* Game History - Compact Chips */
+        .ghist {
+            background: var(--card);
+            border: 1px solid var(--bd);
+            border-radius: var(--rl);
+            backdrop-filter: blur(20px);
+            padding: 12px 14px
+        }
+
+        .ghist .ghh {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px
+        }
+
+        .ghist .ghh .ght {
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--txt2);
+            text-transform: uppercase;
+            letter-spacing: 1px
+        }
+
+        .ghist .ghh .ghc {
+            font-size: 7px;
+            color: var(--txt3);
+            font-family: 'JetBrains Mono', monospace
+        }
+
+        .gh-chips {
+            display: flex;
+            gap: 3px;
+            flex-wrap: wrap;
+            max-height: 40px;
+            overflow-y: auto
+        }
+
+        .gh-chip {
+            padding: 2px 7px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            font-size: 8px;
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+            white-space: nowrap;
+            transition: all .15s
+        }
+
+        .gh-chip.w {
+            color: var(--green);
+            border-color: rgba(14, 203, 129, 0.12);
+            background: rgba(14, 203, 129, 0.04)
+        }
+
+        .gh-chip.l {
+            color: var(--red);
+            border-color: rgba(246, 70, 93, 0.08);
+            background: rgba(246, 70, 93, 0.03)
+        }
+
+        .gh-chip.bw {
+            color: var(--gold);
+            border-color: rgba(240, 185, 11, 0.15);
+            background: rgba(240, 185, 11, 0.04)
+        }
+
+        /* Statistics - Minimal Cards */
+        .astats {
+            background: var(--card);
+            border: 1px solid var(--bd);
+            border-radius: var(--rl);
+            backdrop-filter: blur(20px);
+            padding: 12px 14px
+        }
+
+        .astats .ash {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 6px
+        }
+
+        .astats .ash .ast {
+            font-size: 9px;
+            font-weight: 600;
+            color: var(--txt2);
+            text-transform: uppercase;
+            letter-spacing: 1px
+        }
+
+        .astats .ash .asc {
+            font-size: 7px;
+            color: var(--txt3);
+            font-family: 'JetBrains Mono', monospace
+        }
+
+        .sg {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 4px
+        }
+
+        .si {
+            padding: 4px 3px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: var(--rs);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.04)
+        }
+
+        .sv2 {
+            font-size: 11px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--txt)
+        }
+
+        .sv2.gd {
+            color: var(--gold)
+        }
+
+        .sv2.gn {
+            color: var(--green)
+        }
+
+        .sv2.rd {
+            color: var(--red)
+        }
+
+        .sv2.cy {
+            color: var(--cyan)
+        }
+
+        .sl {
+            font-size: 6px;
+            color: var(--txt3);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.2px;
+            margin-top: 1px
+        }
+
+        /* Notifications */
+        .ns {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            pointer-events: none;
+            max-width: 360px
+        }
+
+        .n {
+            padding: 12px 18px;
+            border-radius: var(--rs);
+            background: rgba(14, 16, 26, 0.95);
+            border: 1px solid var(--bd);
+            backdrop-filter: blur(24px);
+            box-shadow: var(--sh);
+            font-size: 12px;
+            font-weight: 500;
+            transform: translateX(120%);
+            opacity: 0;
+            transition: all .45s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: all
+        }
+
+        .n.s {
+            transform: translateX(0);
+            opacity: 1
+        }
+
+        .n.w {
+            border-left: 3px solid var(--green)
+        }
+
+        .n.l {
+            border-left: 3px solid var(--red)
+        }
+
+        .n.i {
+            border-left: 3px solid var(--gold)
+        }
+
+        .n.e {
+            border-left: 3px solid var(--red)
+        }
+
+        .n .nt {
+            font-weight: 700;
+            color: var(--txt);
+            margin-bottom: 1px;
+            font-size: 13px
+        }
+
+        .n .nd {
+            color: var(--txt2);
+            font-size: 11px;
+            font-weight: 400
+        }
+
+        /* Toast */
+        .tc {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 1000;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            pointer-events: none
+        }
+
+        .t {
+            padding: 8px 22px;
+            border-radius: 20px;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--bd);
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--txt);
+            pointer-events: all;
+            white-space: nowrap;
+            animation: ti .3s ease forwards
+        }
+
+        .t.out {
+            animation: to .3s ease forwards
+        }
+
+        .t.tw {
+            background: rgba(14, 203, 129, 0.12);
+            border-color: rgba(14, 203, 129, 0.25);
+            color: var(--green)
+        }
+
+        .t.tl {
+            background: rgba(246, 70, 93, 0.12);
+            border-color: rgba(246, 70, 93, 0.25);
+            color: var(--red)
+        }
+
+        .t.te {
+            background: rgba(246, 70, 93, 0.1);
+            border-color: rgba(246, 70, 93, 0.2);
+            color: var(--red)
+        }
+
+        @keyframes ti {
+            from {
+                transform: translateY(16px);
+                opacity: 0
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1
+            }
+        }
+
+        @keyframes to {
+            from {
+                transform: translateY(0);
+                opacity: 1
+            }
+
+            to {
+                transform: translateY(16px);
+                opacity: 0
+            }
+        }
+
+        /* Connect Overlay */
+        .co2 {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(7, 11, 20, 0.93);
+            backdrop-filter: blur(40px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            transition: opacity .6s
+        }
+
+        .co2.h {
+            opacity: 0;
+            pointer-events: none
+        }
+
+        .cb2 {
+            text-align: center;
+            max-width: 400px;
+            padding: 36px
+        }
+
+        .cb2 .lg-i {
+            width: 64px;
+            height: 64px;
+            border-radius: 16px;
+            font-size: 32px;
+            margin: 0 auto 22px
+        }
+
+        .cb2 h1 {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 6px
+        }
+
+        .cb2 p {
+            color: var(--txt2);
+            font-size: 14px;
+            line-height: 1.5;
+            margin-bottom: 24px
+        }
+
+        .cb2 .bc3 {
+            padding: 14px 48px;
+            border: none;
+            border-radius: var(--rs);
+            background: linear-gradient(135deg, var(--gold), var(--gold-d));
+            color: var(--bg);
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all .2s;
+            box-shadow: 0 4px 28px rgba(240, 185, 11, 0.28)
+        }
+
+        .cb2 .bc3:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 40px rgba(240, 185, 11, 0.38)
+        }
+
+        .cb2 .dt {
+            display: inline-block;
+            margin-top: 14px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.04);
+            color: var(--txt3);
+            font-size: 10px;
+            font-weight: 500;
+            letter-spacing: 0.5px
+        }
+
+        /* Countdown overlay */
+        .cdo {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(7, 11, 20, 0.6);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .3s
+        }
+
+        .cdo.s {
+            opacity: 1;
+            pointer-events: all
+        }
+
+        .cdn {
+            font-size: 64px;
+            font-weight: 900;
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--gold);
+            text-shadow: 0 0 60px rgba(240, 185, 11, 0.3);
+            animation: cdp .7s ease-in-out infinite alternate
+        }
+
+        @keyframes cdp {
+            from {
+                transform: scale(0.95);
+                opacity: 0.7
+            }
+
+            to {
+                transform: scale(1.05);
+                opacity: 1
+            }
+        }
+
+        .cds {
+            font-size: 13px;
+            color: var(--txt2);
+            margin-top: 10px;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase
+        }
+
+        /* Particles */
+        .ptc {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: 6
+        }
+
+        .pt {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            border-radius: 50%;
+            animation: pf 1.2s ease-out forwards
+        }
+
+        @keyframes pf {
+            0% {
+                opacity: 1;
+                transform: translate(0, 0) scale(1)
+            }
+
+            100% {
+                opacity: 0;
+                transform: translate(var(--px), var(--py)) scale(0)
+            }
+        }
+
+        /* Modals */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(7, 11, 20, 0.88);
+            backdrop-filter: blur(24px);
+            z-index: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity .35s;
+            padding: 20px;
+        }
+
+        .modal-overlay.s {
+            opacity: 1;
+            pointer-events: all
+        }
+
+        .modal {
+            background: rgba(18, 22, 38, 0.98);
+            border: 1px solid var(--bd);
+            border-radius: var(--rl);
+            max-width: 560px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 28px 32px;
+            box-shadow: var(--sh);
+        }
+
+        .modal .mh {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px
+        }
+
+        .modal .mt {
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: 0.5px
+        }
+
+        .modal .mc {
+            color: var(--txt2);
+            font-size: 13px;
+            line-height: 1.6
+        }
+
+        .modal .mcl {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: var(--rs);
+            padding: 14px 16px;
+            margin: 12px 0;
+            font-size: 12px;
+            line-height: 1.6
+        }
+
+        .mcbtn {
+            padding: 10px 24px;
+            border: none;
+            border-radius: var(--rs);
+            background: rgba(255, 255, 255, 0.06);
+            color: var(--txt);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: 'Inter', sans-serif;
+            transition: all .2s;
+            border: 1px solid var(--bd)
+        }
+
+        .mcbtn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--bd-l)
+        }
+
+        .mcbtn.gd {
+            background: rgba(240, 185, 11, 0.12);
+            color: var(--gold);
+            border-color: rgba(240, 185, 11, 0.2)
+        }
+
+        .mcbtn.gd:hover {
+            background: rgba(240, 185, 11, 0.18)
+        }
+
+        .mcbtn.x {
+            padding: 8px;
+            background: transparent;
+            border: none;
+            color: var(--txt3);
+            font-size: 20px;
+            line-height: 1;
+            cursor: pointer
+        }
+
+        .mcbtn.x:hover {
+            color: var(--txt)
+        }
+
+        .modal .fl {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 6px 0
+        }
+
+        .modal .fl-l {
+            font-size: 11px;
+            color: var(--txt3);
+            min-width: 90px;
+            flex-shrink: 0
+        }
+
+        .modal .fl-v {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--txt2);
+            font-family: 'JetBrains Mono', monospace;
+            word-break: break-all;
+            flex: 1
+        }
+
+        .modal .fl-v.sd {
+            color: var(--txt3);
+            font-size: 10px
+        }
+
+        .modal .seed-input {
+            width: 100%;
+            padding: 8px 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--bd);
+            border-radius: 4px;
+            color: var(--txt);
+            font-size: 11px;
+            font-family: 'JetBrains Mono', monospace;
+            outline: none
+        }
+
+        .modal .seed-input:focus {
+            border-color: var(--gold)
+        }
+
+        .modal .seed-input:disabled {
+            opacity: 0.4
+        }
+
+        .modal .seed-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            margin: 6px 0
+        }
+
+        .modal .seed-row .seed-input {
+            flex: 1
+        }
+
+        .modal .vresult {
+            padding: 12px 14px;
+            border-radius: var(--rs);
+            margin: 8px 0;
+            font-size: 12px;
+            line-height: 1.5
+        }
+
+        .modal .vresult.ok {
+            background: rgba(14, 203, 129, 0.06);
+            border: 1px solid rgba(14, 203, 129, 0.15)
+        }
+
+        .modal .vresult.fail {
+            background: rgba(246, 70, 93, 0.06);
+            border: 1px solid rgba(246, 70, 93, 0.15)
+        }
+
+        .mcb {
+            display: flex;
+            gap: 8px;
+            margin-top: 16px;
+            flex-wrap: wrap
+        }
+
+        /* Achievements */
+        .ach-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin: 12px 0
+        }
+
+        .ach-item {
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: var(--rs);
+            border: 1px solid var(--bd);
+            text-align: center;
+            transition: all .2s
+        }
+
+        .ach-item.unlocked {
+            border-color: rgba(240, 185, 11, 0.25);
+            background: rgba(240, 185, 11, 0.04)
+        }
+
+        .ach-item .ach-icon {
+            font-size: 24px;
+            margin-bottom: 4px
+        }
+
+        .ach-item .ach-name {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--txt)
+        }
+
+        .ach-item .ach-name.locked {
+            color: var(--txt3)
+        }
+
+        .ach-item .ach-desc {
+            font-size: 9px;
+            color: var(--txt3);
+            margin-top: 2px
+        }
+
+        @media(max-width:1024px) {
+            .tr {
+                grid-template-columns: 1fr;
+                gap: 10px
+            }
+
+            .bottoms {
+                grid-template-columns: 1fr;
+                gap: 10px
+            }
+
+            .mv {
+                font-size: 60px
+            }
+
+            .mv .x {
+                font-size: 28px
+            }
+
+            .mv.bet {
+                font-size: 30px
+            }
+
+            .gcw {
+                max-height: 200px;
+                min-height: 150px
+            }
+
+            .bp {
+                padding: 14px 16px;
+                gap: 10px
+            }
+
+            .bi {
+                font-size: 17px;
+                padding: 10px 50px 10px 12px
+            }
+
+            .bq button {
+                padding: 7px 0
+            }
+
+            .prs button {
+                padding: 4px 4px;
+                font-size: 8px
+            }
+
+            .b1 {
+                font-size: 13px
+            }
+
+            .rp .al {
+                max-height: 160px;
+                min-height: 80px
+            }
+
+            .mv.ultra {
+                font-size: 52px
+            }
+        }
+
+        @media(max-width:640px) {
+            .app {
+                padding: 8px 10px;
+                gap: 8px
+            }
+
+            .hd {
+                padding: 8px 12px;
+                flex-wrap: wrap;
+                gap: 6px
+            }
+
+            .lg-t {
+                font-size: 14px
+            }
+
+            .lg-b {
+                display: none
+            }
+
+            .lg-i {
+                width: 28px;
+                height: 28px;
+                font-size: 14px
+            }
+
+            .hd-r {
+                gap: 6px
+            }
+
+            .bal-w {
+                padding: 3px 8px
+            }
+
+            .bal-a {
+                font-size: 13px
+            }
+
+            .bal-l {
+                font-size: 8px
+            }
+
+            .bal-c {
+                font-size: 11px
+            }
+
+            .hd-btn {
+                padding: 4px 8px;
+                font-size: 9px
+            }
+
+            .tr {
+                grid-template-columns: 1fr;
+                gap: 8px
+            }
+
+            .bottoms {
+                grid-template-columns: 1fr;
+                gap: 8px
+            }
+
+            .mv {
+                font-size: 48px
+            }
+
+            .mv .x {
+                font-size: 22px
+            }
+
+            .mv.bet {
+                font-size: 24px
+            }
+
+            .mv.wait {
+                font-size: 16px
+            }
+
+            .gp {
+                min-height: 180px
+            }
+
+            .gcw {
+                min-height: 130px;
+                max-height: 180px
+            }
+
+            .bp {
+                padding: 12px;
+                gap: 8px
+            }
+
+            .rp .al {
+                max-height: 140px;
+                min-height: 70px
+            }
+
+            .rib {
+                padding: 3px 6px
+            }
+
+            .ri {
+                padding: 0 5px
+            }
+
+            .ri-v {
+                font-size: 9px
+            }
+
+            .ri-l {
+                font-size: 6px
+            }
+
+            .b1 {
+                font-size: 13px;
+                padding: 12px
+            }
+
+            .bi {
+                font-size: 17px;
+                padding: 10px 50px 10px 12px
+            }
+
+            .bq button {
+                padding: 7px 0
+            }
+
+            .modal {
+                padding: 20px 16px;
+                max-width: 100%
+            }
+
+            .ach-grid {
+                grid-template-columns: 1fr
+            }
+
+            .mv.ultra {
+                font-size: 36px
+            }
+
+            .ns {
+                right: 10px;
+                left: 10px;
+                max-width: none
+            }
+
+            .modal .fl {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 2px
+            }
+
+            .modal .seed-row {
+                flex-wrap: wrap
+            }
+
+            .cb2 {
+                padding: 24px
+            }
+
+            .cb2 h1 {
+                font-size: 22px
+            }
+        }
+
+        @media(max-width:400px) {
+            .mv {
+                font-size: 34px
+            }
+
+            .mv .x {
+                font-size: 16px
+            }
+
+            .mv.bet {
+                font-size: 20px
+            }
+
+            .mv.ultra {
+                font-size: 28px
+            }
+
+            .hd-btn {
+                padding: 3px 6px;
+                font-size: 8px
+            }
+
+            .bp {
+                padding: 10px;
+                gap: 6px
+            }
+
+            .bi {
+                font-size: 14px;
+                padding: 8px 40px 8px 10px
+            }
+
+            .bq {
+                gap: 4px
+            }
+
+            .bq button {
+                padding: 6px 0;
+                font-size: 10px
+            }
+
+            .prs button {
+                padding: 3px 3px;
+                font-size: 8px
+            }
+
+            .b1 {
+                font-size: 11px;
+                padding: 10px
+            }
+
+            .acw {
+                padding: 8px 10px
+            }
+
+            .acw .aci input.ac-ipt {
+                font-size: 13px;
+                padding: 6px 8px
+            }
+
+            .acw .ac-btns button {
+                padding: 5px 0;
+                font-size: 9px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="ns" id="notifEl"></div>
+    <div class="tc" id="toastC"></div>
+
+    <div class="co2" id="connectOverlay">
+        <div class="cb2">
+            <div class="lg-i">C</div>
+            <h1>Crash</h1>
+            <p>Provably fair multiplayer crash game. Place your bet and cash out before the crash. Rounds run
+                continuously with cryptographic verification.</p>
+            <button class="bc3" onclick="enterDemo()">Enter Demo</button>
+            <div class="dt">Demo Mode &bull; ₦10,000 Virtual Balance</div>
+        </div>
+    </div>
+
+    <div class="app" id="app" style="display:none">
+        <header class="hd">
+            <div class="lg">
+                <div class="lg-i">C</div>
+                <span class="lg-t">CRASH</span>
+                <span class="lg-b">v2</span>
+            </div>
+            <div class="hd-r">
+                <div class="bal-w" id="balW">
+                    <span class="bal-l">Balance</span>
+                    <span class="bal-a" id="balD">10,000</span>
+                    <span class="bal-c">₦</span>
+                </div>
+                <button class="hd-btn gold" onclick="openFairModal()">Fairness</button>
+                <button class="hd-btn" onclick="openAchModal()">Trophies</button>
+                <button class="hd-btn" onclick="resetBalance()">Reset</button>
+            </div>
+        </header>
+
+        <div class="tr">
+            <div class="gp">
+                <div class="gcw" id="cw">
+                    <canvas id="gC"></canvas>
+                    <div class="pc"><span class="pc-l">Previous Crash</span><span class="pc-v" id="pcV">--</span></div>
+                    <div class="gs b" id="gs">Waiting for Bets</div>
+                    <div class="mo">
+                        <div class="mv wait" id="mv">Waiting for next round</div>
+                        <div class="ml" id="ml">Place your bet before the round starts</div>
+                    </div>
+                    <div class="gh"><span id="hR">Round #1</span><span id="hP">0 players</span></div>
+                    <div class="bcm" id="bcm">Betting Closed</div>
+                    <div class="cdo" id="cdo">
+                        <div style="text-align:center">
+                            <div class="cdn" id="cdn">3</div>
+                            <div class="cds">Round Starting</div>
+                        </div>
+                    </div>
+                    <div class="ptc" id="ptc"></div>
+                </div>
+                <div class="rib">
+                    <div class="ri"><span class="ri-l">Round</span><span class="ri-v gd" id="riR">#1</span></div>
+                    <div class="ri"><span class="ri-l">Hash</span><span class="ri-v m" id="riH">---</span></div>
+                    <div class="ri"><span class="ri-l">Prev Hash</span><span class="ri-v m" id="riPH">---</span></div>
+                    <div class="ri"><span class="ri-l">Elapsed</span><span class="ri-v m" id="riE">0.0s</span></div>
+                    <div class="ri"><span class="ri-l">Players</span><span class="ri-v" id="riP">0</span></div>
+                </div>
+            </div>
+            <div class="rp">
+                <div class="rh"><span class="rt">Recent Winners</span><span class="rb">Live</span></div>
+                <div class="al" id="aL">
+                    <div style="color:var(--txt3);font-size:10px;text-align:center;padding:30px 0">Waiting for
+                        winners...</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bottoms">
+            <div class="bp">
+                <div class="bb"><span class="bt">Your Bet</span><span class="br" id="bpr">#1</span></div>
+                <div class="bp-bal"><span class="bl">Balance</span><span class="bv" id="bBalDisp">?10,000</span></div>
+                <div class="big"><input class="bi" id="bi" type="number" value="100" min="1" step="1"><span
+                        class="bc">?</span></div>
+                <div class="em" id="em"></div>
+                <div class="bq">
+                    <button onclick="qBet(0.5)" id="qh">½</button>
+                    <button onclick="qBet(2)" id="q2">2×</button>
+                    <button onclick="qBet(10)" id="q10">10×</button>
+                    <button onclick="qBet(100)" id="q100">100×</button>
+                    <button onclick="qMax()" id="qm">Max</button>
+                </div>
+                <div class="prs">
+                    <button onclick="preset(50)">50</button>
+                    <button onclick="preset(100)">100</button>
+                    <button onclick="preset(500)">500</button>
+                    <button onclick="preset(1000)">1K</button>
+                    <button onclick="preset(5000)">5K</button>
+                    <button class="sv" onclick="savePreset()">+Save</button>
+                </div>
+                <button class="b1 pb" id="mBtn" onclick="placeBet()">Place Bet</button>
+                <div class="bp-row">
+                    <div class="acw" id="acwBlock">
+                        <div class="acl">Auto Cashout <span class="aclb">Multiplier</span></div>
+                        <div class="aci"><input class="ac-ipt" id="acI" type="number" value="2.00" min="1.01"
+                                step="0.01" disabled></div>
+                        <div class="ac-chance" id="acChance">50.00%</div>
+                        <div class="ac-btns">
+                            <button onclick="setAC(1.5)">1.5x</button>
+                            <button onclick="setAC(2)">2x</button>
+                            <button onclick="setAC(3)">3x</button>
+                            <button onclick="setAC(5)">5x</button>
+                        </div>
+                        <div class="ac-toggle"><span class="ac-tl" id="acLabel">Off</span><button class="act" id="acT"
+                                onclick="togAC()"></button></div>
+                    </div>
+                    <div class="abw"><label>Auto Bet</label><input type="number" id="abN" value="10" min="1"
+                            step="1"><span class="ab-stat" id="abS">Off</span><button class="act" id="abT"
+                            onclick="togAB()"></button></div>
+                </div>
+            </div>
+            <div class="ghist">
+                <div class="ghh"><span class="ght">Game History</span><span class="ghc" id="hCnt2">0</span></div>
+                <div class="gh-chips" id="gChips"><span style="color:var(--txt3);font-size:9px;padding:4px 0">No
+                        rounds</span></div>
+            </div>
+            <div class="astats">
+                <div class="ash"><span class="ast">Statistics</span><span class="asc">All Time</span></div>
+                <div class="sg">
+                    <div class="si">
+                        <div class="sv2 gd" id="sGames">0</div>
+                        <div class="sl">Games</div>
+                    </div>
+                    <div class="si">
+                        <div class="sv2" id="sAvg">1.00x</div>
+                        <div class="sl">Avg</div>
+                    </div>
+                    <div class="si">
+                        <div class="sv2 gn" id="sWR">0%</div>
+                        <div class="sl">WR</div>
+                    </div>
+                    <div class="si">
+                        <div class="sv2 gd" id="sBest">0.00x</div>
+                        <div class="sl">Best</div>
+                    </div>
+                    <div class="si">
+                        <div class="sv2" id="sStreak">0</div>
+                        <div class="sl">Streak</div>
+                    </div>
+                    <div class="si">
+                        <div class="sv2" id="sPnl">?0</div>
+                        <div class="sl">P&amp;L</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Provably Fair Modal -->
+        <div class="modal-overlay" id="fairModal">
+            <div class="modal">
+                <div class="mh"><span class="mt">Provably Fair</span><button class="mcbtn x"
+                        onclick="closeFairModal()">✕</button></div>
+                <div class="mc">
+                    <div class="mcl" style="font-size:11px;color:var(--txt2)">
+                        <strong style="color:var(--gold)">How it works:</strong> The multiplier grows in real time
+                        and crashes live during the round. A SHA-256 hash is computed for each round
+                        from: <code
+                            style="color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:10px">SHA-256(serverSeed + ":" + clientSeed + ":" + roundNumber)</code>.
+                        The hash is recorded after the round for independent verification. You can verify any
+                        previous round's result using the server seed and client seed.
+                    </div>
+                    <div class="fl"><span class="fl-l">Server Seed</span><span class="fl-v sd" id="ssDisp">---</span>
+                    </div>
+                    <div class="fl"><span class="fl-l">Client Seed</span>
+                        <div class="seed-row" style="flex:1;margin:0">
+                            <input class="seed-input" id="csInput" value="" placeholder="Enter client seed">
+                            <button class="mcbtn" onclick="updateClientSeed()"
+                                style="padding:6px 12px;font-size:11px">Update</button>
+                        </div>
+                    </div>
+                    <div class="fl"><span class="fl-l">Current Hash</span><span class="fl-v" id="curHashDisp">---</span>
+                    </div>
+                    <div class="fl"><span class="fl-l">Previous Hash</span><span class="fl-v"
+                            id="prevHashDisp">---</span></div>
+                    <div class="fl" style="margin-top:8px;border-top:1px solid var(--bd);padding-top:10px"><span
+                            class="fl-l">Verify Round</span></div>
+                    <div class="seed-row">
+                        <input class="seed-input" id="vRound" placeholder="Round #" style="max-width:80px">
+                        <input class="seed-input" id="vServerSeed" placeholder="Server seed" style="flex:2">
+                        <button class="mcbtn gd" onclick="verifyRound()"
+                            style="padding:6px 12px;font-size:11px">Verify</button>
+                    </div>
+                    <div id="vResult"></div>
+                    <div class="mcb">
+                        <button class="mcbtn" onclick="revealServerSeed()" id="revealBtn">Reveal Server Seed</button>
+                        <button class="mcbtn" onclick="rotateServerSeed()">Rotate Seed</button>
+                        <button class="mcbtn" onclick="closeFairModal()">Close</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Achievements Modal -->
+        <div class="modal-overlay" id="achModal">
+            <div class="modal">
+                <div class="mh"><span class="mt">Achievements</span><button class="mcbtn x"
+                        onclick="closeAchModal()">✕</button></div>
+                <div class="mc">
+                    <p style="font-size:13px;color:var(--txt2);margin-bottom:12px">Complete achievements to track your
+                        progress.</p>
+                    <div class="ach-grid" id="achGrid"></div>
+                    <div class="mcb"><button class="mcbtn" onclick="closeAchModal()">Close</button></div>
+                </div>
+            </div>
+        </div>
+
+        <script>
+            //==================== STATE ====================
+            const S = { BETTING: 0, COUNTDOWN: 1, RUNNING: 2, CRASHED: 3 };
+            let state = S.BETTING, balance = 10000, currentBet = 0, crashPoint = 0, currentMult = 1;
+            let crashCheckMult = 1.00;
+            let roundNum = 1, hashCounter = 0, animId = null, startTime = 0, hasCashedOut = false;
+            let hasBetThisRound = false, acOn = false, acVal = 2.00;
+            let abOn = false, abCount = 0, abMax = 10;
+            let bettingTime = 8, bettingTm = null, countVal = 3, countTm = null, crashDel = null;
+            let history = [], streak = 0, bestStreak = 0, worstStreak = 0;
+            let sessionPnl = 0, biggestWin = 0, biggestMult = 1.00;
+            let stats = { games: 0, wins: 0, losses: 0, totalMult: 0, bestCrash: 1.00 };
+            let graphPts = [], canvasEl, ctx, cW, cH;
+            let serverSeed = '', clientSeed = '', prevHash = '', curHash = '';
+            let seedRevealed = false, presets = [100, 500, 1000];
+            let savedPresets = [];
+
+            const NAMES = ['LuckyStar', 'CryptoKing', 'BetMaster', 'HighRoller', 'MoonWalker', 'RiskTaker',
+                'GoldMiner', 'AcePlayer', 'DiamondHand', 'LunaTrader', 'NeonWolf', 'StormChaser',
+                'AlphaBet', 'CashFlow', 'MegaWin', 'SwiftPayout', 'LuckyAce', 'DragonFire',
+                'PhoenixX', 'ThunderBet', 'RoyalFlush', 'SilverFox', 'CryptoBull', 'WindWalker',
+                'OceanDeep', 'MountainHigh', 'StarDust', 'NebulaX', 'CosmicRay', 'Velocity',
+                'BetWhale', 'MegaLucky', 'JackPot', 'GoldenAce', 'CryptoHero', 'NobleBet', 'MoonLoot'];
+
+            const $ = id => document.getElementById(id);
+            const balD = $('balD'), balW = $('balW'), mv = $('mv'), ml = $('ml'), gs = $('gs'), mBtn = $('mBtn'),
+                bi = $('bi'), acI = $('acI'), acT = $('acT'), abT = $('abT'), abS = $('abS'), abN = $('abN'),
+                em = $('em'), aL = $('aL'), cdo = $('cdo'), cdn = $('cdn'),
+                ptc = $('ptc'), cw = $('cw'), hR = $('hR'), hP = $('hP'), bpr = $('bpr'), pcV = $('pcV'),
+                bcm = $('bcm'), notifEl = $('notifEl'), toastC = $('toastC'), riR = $('riR'), riH = $('riH'),
+                riPH = $('riPH'), riE = $('riE'), riP = $('riP');
+
+            canvasEl = $('gC'); ctx = canvasEl.getContext('2d');
+
+            function fmtInt(n) { return Number(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 }) }
+            function rnd(a, b) { return Math.random() * (b - a) + a }
+            function rndI(a, b) { return Math.floor(rnd(a, b + 1)) }
+            function pickName() { return NAMES[rndI(0, NAMES.length - 1)] }
+
+            //==================== SOUND ====================
+            let audioCtx = null;
+            function initAudio() { if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)() }
+            function playTone(freq, dur, type, gainVal, delay = 0) {
+                try {
+                    initAudio(); const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+                    osc.type = type || 'sine'; osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                    gain.gain.setValueAtTime(gainVal || 0.15, audioCtx.currentTime + delay);
+                    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+                    osc.connect(gain); gain.connect(audioCtx.destination);
+                    osc.start(audioCtx.currentTime + delay); osc.stop(audioCtx.currentTime + delay + dur);
+                } catch (e) { }
+            }
+            function playCrash() { playTone(200, 0.8, 'sawtooth', 0.12); playTone(120, 1.0, 'square', 0.06, 0.1); playTone(80, 1.2, 'sawtooth', 0.08, 0.2) }
+            function playCashout() { playTone(523, 0.15, 'sine', 0.12); setTimeout(() => playTone(659, 0.15, 'sine', 0.12), 100); setTimeout(() => playTone(784, 0.25, 'sine', 0.14), 200) }
+            function playCountdown() { playTone(440, 0.1, 'sine', 0.1) }
+            function playWin() { playTone(523, 0.12, 'sine', 0.1); setTimeout(() => playTone(659, 0.12, 'sine', 0.1), 80); setTimeout(() => playTone(784, 0.12, 'sine', 0.1), 160); setTimeout(() => playTone(1047, 0.3, 'sine', 0.12), 240) }
+            function playLoss() { playTone(300, 0.3, 'sawtooth', 0.08); playTone(200, 0.5, 'sawtooth', 0.06, 0.15) }
+
+            //==================== PROVABLY FAIR ====================
+            function genSeed() { const a = new Uint8Array(32); crypto.getRandomValues(a); return Array.from(a).map(b => b.toString(16).padStart(2, '0')).join('') }
+            async function sha256(msg) { const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(msg)); return Array.from(new Uint8Array(b)).map(b => b.toString(16).padStart(2, '0')).join('') }
+
+            function hashToCrash(hash) {
+                const h = parseInt(hash.substring(0, 13), 16), r = h / Math.pow(2, 52);
+                let c = Math.floor(100 * (1 / (1 - r))) / 100;
+                return Math.max(1.00, c); // No upper bound
+            }
+
+            function seedRng(hash) {
+                let a = parseInt(hash.substring(0, 8), 16);
+                return function () {
+                    a |= 0; a = a + 0x6D2B79F5 | 0;
+                    var t = Math.imul(a ^ a >>> 15, 1 | a);
+                    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+                    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+                };
+            }
+
+            function crashFromHash(hash) {
+                const rng = seedRng(hash);
+                let m = 1.00;
+                while (true) {
+                    const mNew = parseFloat((m + 0.01).toFixed(2));
+                    const surviveProb = m / mNew;
+                    if (rng() > surviveProb) return mNew;
+                    m = mNew;
+                }
+            }
+
+            async function computeHash(round) {
+                const input = serverSeed + ':' + clientSeed + ':' + round;
+                const hash = await sha256(input);
+                if (round === hashCounter) {
+                    prevHash = curHash || '';
+                    curHash = hash;
+                }
+            }
+
+            function shortHash(h) { if (!h || h.length < 16) return h || '---'; return h.substring(0, 6) + '...' + h.substring(h.length - 4) }
+
+            function getVerifiableHash(seed, cSeed, round) {
+                return sha256(seed + ':' + cSeed + ':' + round);
+            }
+
+            //==================== ACHIEVEMENTS ====================
+            const ACHIEVEMENTS = [
+                { id: 'first_win', name: 'First Win', desc: 'Cash out for the first time', icon: '🏆', check: () => stats.wins >= 1 },
+                { id: 'ten_wins', name: 'Double Digits', desc: 'Win 10 rounds', icon: '🎯', check: () => stats.wins >= 10 },
+                { id: 'fifty_wins', name: 'High Roller', desc: 'Win 50 rounds', icon: '💎', check: () => stats.wins >= 50 },
+                { id: 'big_cashout', name: 'Big Bucks', desc: 'Win ₦10,000+ in a single round', icon: '💰', check: () => biggestWin >= 10000 },
+                { id: 'mega_cashout', name: 'Mega Win', desc: 'Win ₦50,000+ in a single round', icon: '🤑', check: () => biggestWin >= 50000 },
+                { id: 'high_mult', name: 'Sky High', desc: 'Cash out at 10x or higher', icon: '🚀', check: () => biggestMult >= 10 },
+                { id: 'ultra_mult', name: 'Moon Shot', desc: 'Cash out at 50x or higher', icon: '🌙', check: () => biggestMult >= 50 },
+                { id: 'win_streak_3', name: 'On Fire', desc: 'Win 3 rounds in a row', icon: '🔥', check: () => bestStreak >= 3 },
+                { id: 'win_streak_5', name: 'Unstoppable', desc: 'Win 5 rounds in a row', icon: '⚡', check: () => bestStreak >= 5 },
+                { id: 'win_streak_10', name: 'Legendary', desc: 'Win 10 rounds in a row', icon: '👑', check: () => bestStreak >= 10 },
+                { id: 'fifty_games', name: 'Veteran', desc: 'Play 50 rounds', icon: '🎮', check: () => stats.games >= 50 },
+                { id: 'hundred_games', name: 'Addicted', desc: 'Play 100 rounds', icon: '🎰', check: () => stats.games >= 100 },
+                { id: 'profit_50k', name: 'Profit Hunter', desc: 'Reach ₦50,000 in profit', icon: '📈', check: () => sessionPnl >= 50000 },
+                { id: 'profit_100k', name: 'Whale', desc: 'Reach ₦100,000 in profit', icon: '🐋', check: () => sessionPnl >= 100000 },
+                { id: 'loss_streak', name: 'Comeback King', desc: 'Lose 5 in a row then win', icon: '💪', check: () => bestStreak >= 1 && worstStreak >= 5 },
+            ];
+            let unlockedAchs = JSON.parse(localStorage.getItem('crashAchs') || '[]');
+
+            function checkAch() {
+                ACHIEVEMENTS.forEach(a => {
+                    if (!unlockedAchs.includes(a.id) && a.check()) {
+                        unlockedAchs.push(a.id);
+                        localStorage.setItem('crashAchs', JSON.stringify(unlockedAchs));
+                        showNotif('i', 'Achievement Unlocked!', '🏆 ' + a.name + ' - ' + a.desc);
+                    }
+                });
+            }
+
+            //==================== CANVAS ====================
+            function resizeC() {
+                const r = cw.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+                cW = r.width; cH = r.height;
+                canvasEl.width = cW * dpr; canvasEl.height = cH * dpr;
+                canvasEl.style.width = cW + 'px'; canvasEl.style.height = cH + 'px';
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0); drawG();
+            }
+
+            function drawG() {
+                ctx.clearRect(0, 0, cW, cH);
+                const p = { t: 32, b: 32, l: 42, r: 22 }, gw = cW - p.l - p.r, gh = cH - p.t - p.b;
+                ctx.strokeStyle = 'rgba(255,255,255,0.03)'; ctx.lineWidth = 1;
+                for (let i = 0; i <= 4; i++) { let y = p.t + (gh / 4) * i; ctx.beginPath(); ctx.moveTo(p.l, y); ctx.lineTo(cW - p.r, y); ctx.stroke() }
+                for (let i = 0; i <= 6; i++) { let x = p.l + (gw / 6) * i; ctx.beginPath(); ctx.moveTo(x, p.t); ctx.lineTo(x, cH - p.b); ctx.stroke() }
+                if (graphPts.length < 2) return;
+                let maxM = 1; for (const pt of graphPts) if (pt.y > maxM) maxM = pt.y; maxM = Math.max(maxM, 1.5);
+                const yMax = Math.ceil(maxM * 1.15);
+                ctx.fillStyle = 'rgba(255,255,255,0.12)'; ctx.font = '9px "JetBrains Mono",monospace'; ctx.textAlign = 'right';
+                for (let i = 0; i <= 4; i++) { let y = p.t + (gh / 4) * i; let v = (yMax * (4 - i) / 4); ctx.fillText(v < 100 ? v.toFixed(1) + 'x' : fmtInt(Math.round(v)) + 'x', p.l - 5, y + 3) }
+                const scX = gw / Math.max(graphPts.length, 10), scY = gh / Math.max(maxM * 1.15, 1.5);
+                const tc = (px, py) => ({ x: p.l + px * scX, y: p.t + gh - py * scY });
+                let fC, sC, gC;
+                if (state === S.RUNNING) { fC = 'rgba(240,185,11,0.06)'; sC = '#f0b90b'; gC = 'rgba(240,185,11,0.1)' }
+                else if (state === S.CRASHED && !hasBetThisRound) { fC = 'rgba(246,70,93,0.06)'; sC = '#f6465d'; gC = 'rgba(246,70,93,0.1)' }
+                else if (state === S.CRASHED && hasCashedOut) { fC = 'rgba(14,203,129,0.06)'; sC = '#0ecb81'; gC = 'rgba(14,203,129,0.1)' }
+                else { fC = 'rgba(255,255,255,0.02)'; sC = 'rgba(255,255,255,0.12)'; gC = 'rgba(255,255,255,0.03)' }
+                ctx.save(); ctx.shadowColor = gC; ctx.shadowBlur = 14;
+                ctx.beginPath(); for (let i = 0; i < graphPts.length; i++) { const pt = tc(i, graphPts[i].y); i === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y) }
+                ctx.strokeStyle = sC; ctx.lineWidth = 2.2; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(); ctx.restore();
+                ctx.beginPath(); const li = graphPts.length - 1, lp = tc(li, graphPts[li].y);
+                ctx.moveTo(tc(0, 0).x, tc(0, 0).y);
+                for (let i = 0; i < graphPts.length; i++) { const pt = tc(i, graphPts[i].y); ctx.lineTo(pt.x, pt.y) }
+                ctx.lineTo(lp.x, tc(0, 0).y); ctx.closePath(); ctx.fillStyle = fC; ctx.fill();
+                if (state === S.RUNNING && hasBetThisRound && !hasCashedOut && graphPts.length > 1) {
+                    const idx = graphPts.length - 1, cp = tc(idx, graphPts[idx].y);
+                    ctx.save(); ctx.shadowColor = 'rgba(14,203,129,0.4)'; ctx.shadowBlur = 10;
+                    ctx.beginPath(); ctx.arc(cp.x, cp.y, 5, 0, Math.PI * 2); ctx.fillStyle = '#0ecb81'; ctx.fill(); ctx.restore();
+                    const cashAmt = currentBet * currentMult;
+                    ctx.fillStyle = 'rgba(14,203,129,0.85)'; ctx.font = 'bold 12px "JetBrains Mono",monospace'; ctx.textAlign = 'left';
+                    ctx.fillText('₦' + fmtInt(Math.floor(cashAmt)), cp.x + 8, cp.y - 4);
+                }
+                if (state === S.CRASHED && graphPts.length > 0) {
+                    const idx = graphPts.length - 1, cp = tc(idx, graphPts[idx].y);
+                    ctx.save(); ctx.shadowColor = 'rgba(246,70,93,0.4)'; ctx.shadowBlur = 10;
+                    ctx.beginPath(); ctx.arc(cp.x, cp.y, 4, 0, Math.PI * 2); ctx.fillStyle = '#f6465d'; ctx.fill(); ctx.restore();
+                    ctx.beginPath(); ctx.moveTo(cp.x, p.t); ctx.lineTo(cp.x, cH - p.b);
+                    ctx.strokeStyle = 'rgba(246,70,93,0.12)'; ctx.lineWidth = 1; ctx.setLineDash([3, 3]); ctx.stroke(); ctx.setLineDash([]);
+                }
+            }
+
+            //==================== PARTICLES ====================
+            function spawnP(x, y, color, count) {
+                const r = cw.getBoundingClientRect(), cx = x || r.width / 2, cy = y || r.height / 2;
+                for (let i = 0; i < count; i++) {
+                    const p = document.createElement('div'); p.className = 'pt';
+                    const a = rnd(0, Math.PI * 2), d = rnd(30, 200), sz = rnd(2, 5);
+                    p.style.cssText = 'left:' + cx + 'px;top:' + cy + 'px;width:' + sz + 'px;height:' + sz + 'px;background:' + color + ';box-shadow:0 0 ' + (sz * 2) + 'px ' + color + ';--px:' + (Math.cos(a) * d) + 'px;--py:' + (Math.sin(a) * d) + 'px;animation-duration:' + rnd(0.5, 1.2) + 's;';
+                    ptc.appendChild(p); setTimeout(() => p.remove(), 1400);
+                }
+            }
+
+            //==================== NOTIFICATIONS ====================
+            function showNotif(type, title, desc) {
+                const el = document.createElement('div');
+                el.className = 'n ' + type;
+                el.innerHTML = '<div class="nt">' + title + '</div>' + (desc ? '<div class="nd">' + desc + '</div>' : '');
+                notifEl.appendChild(el);
+                requestAnimationFrame(() => el.classList.add('s'));
+                setTimeout(() => { el.classList.remove('s'); setTimeout(() => el.remove(), 400) }, 4200);
+            }
+            let toastTm = null;
+            function showToast(msg, type) {
+                toastC.querySelectorAll('.t').forEach(t => t.remove());
+                const el = document.createElement('div'); el.className = 't' + (type ? ' t' + type : '');
+                el.textContent = msg; toastC.appendChild(el); clearTimeout(toastTm);
+                toastTm = setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 400) }, 2600);
+            }
+
+            //==================== ACTIVITY ====================
+            function addAct(type, html) {
+                const el = document.createElement('div'); el.className = 'ai';
+                const dot = document.createElement('div'); dot.className = 'ad ' + type; el.appendChild(dot);
+                const sp = document.createElement('span'); sp.className = 'at'; sp.innerHTML = html; el.appendChild(sp);
+                const tm = document.createElement('span'); tm.className = 'ats'; tm.textContent = 'now'; el.appendChild(tm);
+                aL.insertBefore(el, aL.firstChild);
+                const ph = aL.querySelector('div[style]'); if (ph && aL.children.length > 1) ph.remove();
+                while (aL.children.length > 35) aL.removeChild(aL.lastChild);
+                let idx = 0; aL.querySelectorAll('.ai').forEach(item => { const t = item.querySelector('.ats'); if (t) { idx === 0 ? t.textContent = 'now' : t.textContent = idx + 's ago'; idx++ } });
+            }
+
+            function fakeAct() {
+                if (state !== S.BETTING && state !== S.RUNNING) return;
+                const nm = pickName(), rr = Math.random();
+                if (rr < 0.35 && state === S.RUNNING) {
+                    const m = (currentMult + rnd(0.02, 0.8)).toFixed(2);
+                    addAct('gn', '<strong>' + nm + '</strong> cashed at <span class="hl">' + m + 'x</span>');
+                } else if (rr < 0.55 && state === S.RUNNING) {
+                    addAct('gd', '<strong>' + nm + '</strong> bet <span class="hl">₦' + fmtInt(rndI(50, 5000)) + '</span>');
+                } else if (rr < 0.75) {
+                    addAct('rd', '<strong>' + nm + '</strong> lost');
+                } else if (rr < 0.92 && state === S.RUNNING) {
+                    const m = (currentMult + rnd(0.1, 2.0)).toFixed(2);
+                    addAct('gd', '<strong>' + nm + '</strong> won <span class="hl">₦' + fmtInt(rndI(200, 15000)) + '</span> at ' + m + 'x');
+                } else if (state === S.RUNNING) {
+                    addAct('gn', '<strong>' + nm + '</strong> watching at <span class="hl">' + currentMult.toFixed(2) + 'x</span>');
+                }
+            }
+
+            //==================== BALANCE & BET ====================
+            function showErr(m) { em.textContent = m; em.classList.add('s'); bi.classList.add('err'); balW.classList.add('shk'); setTimeout(() => { bi.classList.remove('err'); balW.classList.remove('shk') }, 600) }
+            function clearErr() { em.textContent = ''; em.classList.remove('s'); bi.classList.remove('err') }
+            function updBal() { balD.textContent = fmtInt(balance); const bd = document.getElementById('bBalDisp'); if (bd) bd.textContent = '₦' + fmtInt(balance) }
+
+            function qBet(m) {
+                if (state !== S.BETTING) return;
+                let v = parseFloat(bi.value) || 100; let nv = Math.round(v * m);
+                if (nv < 1) nv = 1; if (nv > balance) nv = balance; bi.value = nv; clearErr();
+            }
+
+            function qMax() { if (state === S.BETTING) { bi.value = Math.max(1, balance); clearErr() } }
+
+            function preset(v) { if (state === S.BETTING && v <= balance) { bi.value = v; clearErr() } }
+            function savePreset() {
+                if (state !== S.BETTING) return;
+                const v = parseInt(bi.value) || 100;
+                if (savedPresets.includes(v)) { showToast('Already saved', ''); return }
+                savedPresets.push(v); updatePresets(); showToast('Saved ₦' + fmtInt(v), '');
+            }
+            function updatePresets() {
+                document.querySelectorAll('.prs button:not(.sv)').forEach((b, i) => {
+                    if (i < savedPresets.length) b.textContent = fmtInt(savedPresets[i]);
+                });
+            }
+
+            function updateChance() {
+                const val = parseFloat(acI.value) || 1.01;
+                const chance = (1 / val) * 100;
+                const el = document.getElementById('acChance');
+                el.textContent = chance.toFixed(2) + '%';
+                el.className = 'ac-chance' + (chance < 10 ? ' low' : chance < 33 ? ' mid' : '');
+            }
+            acI.addEventListener('input', updateChance);
+
+            function togAC() {
+                acOn = !acOn; acT.classList.toggle('on');
+                document.getElementById('acI').disabled = !acOn;
+                document.getElementById('acwBlock').classList.toggle('on');
+                document.getElementById('acLabel').textContent = acOn ? 'On' : 'Off';
+                document.getElementById('acLabel').classList.toggle('on');
+                if (acOn) showToast('Auto cashout at ' + acVal.toFixed(2) + 'x', '');
+                else showToast('Auto cashout disabled', '');
+            }
+            function setAC(v) {
+                if (!acOn) { togAC() }
+                acVal = v; const ipt = document.getElementById('acI');
+                ipt.value = v.toFixed(2); ipt.focus();
+                updateChance();
+                showToast('Auto cashout set to ' + v.toFixed(2) + 'x', '');
+            }
+
+            function togAB() {
+                abOn = !abOn; abT.classList.toggle('on');
+                abS.textContent = abOn ? 'Auto' : 'Off';
+                if (abOn) { abMax = parseInt(abN.value) || 10; abCount = 0; showToast('Auto bet enabled', '') }
+                else { abCount = 0; showToast('Auto bet disabled', '') }
+            }
+
+            //==================== MODALS ====================
+            function openFairModal() {
+                $('fairModal').classList.add('s');
+                $('ssDisp').textContent = seedRevealed ? serverSeed : (serverSeed ? shortHash(serverSeed) : '---');
+                $('csInput').value = clientSeed;
+                $('curHashDisp').textContent = (state === S.RUNNING) ? '--- (live)' : (curHash ? shortHash(curHash) : '---');
+                $('prevHashDisp').textContent = prevHash ? shortHash(prevHash) : '---';
+                $('vResult').innerHTML = '';
+            }
+            function closeFairModal() { $('fairModal').classList.remove('s') }
+
+            function revealServerSeed() {
+                if (seedRevealed) { showToast('Already revealed', ''); return }
+                seedRevealed = true; $('ssDisp').textContent = serverSeed; $('revealBtn').textContent = 'Revealed';
+                showToast('Server seed revealed', '');
+            }
+
+            function rotateServerSeed() {
+                serverSeed = genSeed(); seedRevealed = false; $('revealBtn').textContent = 'Reveal Server Seed';
+                showToast('New server seed generated', '');
+            }
+
+            function updateClientSeed() {
+                const val = $('csInput').value.trim();
+                if (!val || val.length < 4) { showToast('Client seed must be 4+ characters', 'error'); return }
+                clientSeed = val; showToast('Client seed updated', '');
+                $('curHashDisp').textContent = '--- (next round)';
+            }
+
+            async function verifyRound() {
+                const vRound = $('vRound'), vSeed = $('vServerSeed'), vRes = $('vResult');
+                const rn = parseInt(vRound.value), sd = vSeed.value.trim();
+                if (!rn || rn < 1) { vRes.innerHTML = '<div class="vresult fail">Enter a valid round number.</div>'; return }
+                if (!sd) { vRes.innerHTML = '<div class="vresult fail">Enter the server seed.</div>'; return }
+                try {
+                    const hash = await sha256(sd + ':' + clientSeed + ':' + rn);
+                    const crash = crashFromHash(hash);
+                    let matchStr = '';
+                    if (curHash && rn === roundNum - 1 && hash === curHash) matchStr = ' ✅ <strong style="color:var(--green)">Matches current round!</strong>';
+                    else if (prevHash && rn === roundNum - 2 && hash === prevHash) matchStr = ' ✅ <strong style="color:var(--green)">Matches previous round!</strong>';
+                    vRes.innerHTML = '<div class="vresult ok">Round #' + rn + '<br>Hash: <strong style="font-family:JetBrains Mono;font-size:10px;word-break:break-all">' + hash + '</strong><br>Crash Point: <strong style="color:var(--gold)">' + crash.toFixed(2) + 'x</strong>' + matchStr + '</div>';
+                } catch (e) { vRes.innerHTML = '<div class="vresult fail">Verification error.</div>' }
+            }
+
+            function openAchModal() {
+                const g = $('achGrid'); g.innerHTML = ''; $('achModal').classList.add('s');
+                ACHIEVEMENTS.forEach(a => {
+                    const u = unlockedAchs.includes(a.id);
+                    const d = document.createElement('div'); d.className = 'ach-item' + (u ? ' unlocked' : '');
+                    d.innerHTML = '<div class="ach-icon">' + (u ? a.icon : '🔒') + '</div><div class="ach-name' + (u ? '' : ' locked') + '">' + a.name + '</div><div class="ach-desc">' + (u ? a.desc : '???') + '</div>';
+                    g.appendChild(d)
+                });
+            }
+            function closeAchModal() { $('achModal').classList.remove('s') }
+
+            //==================== GAME ENGINE ====================
+            function enterDemo() {
+                connectOverlay.classList.add('h'); app.style.display = 'flex'; resizeC();
+                serverSeed = genSeed(); clientSeed = Array.from({ length: 8 }, () => 'abcdef0123456789'[rndI(0, 15)]).join('');
+                hashCounter = 0;
+                $('ssDisp').textContent = shortHash(serverSeed); updBal();
+                setTimeout(() => showNotif('i', 'Welcome to Crash', '₦10,000 virtual balance. Provably fair hashes. Good luck!'), 500);
+                // Load saved presets
+                try { const s = JSON.parse(localStorage.getItem('crashPresets')); if (s && Array.isArray(s)) { savedPresets = s; updatePresets() } } catch (e) { }
+                setTimeout(startBetPhase, 800);
+            }
+
+            function resetBalance() {
+                balance = 10000; sessionPnl = 0; updBal();
+                biggestWin = 0; stats = { games: 0, wins: 0, losses: 0, totalMult: 0, bestCrash: 1.00 };
+                streak = 0; bestStreak = 0; worstStreak = 0;
+                updateStats(); showToast('Reset complete', '');
+            }
+
+            function startBetPhase() {
+                document.querySelector('.gp').className = 'gp';
+                crashPoint = 0;
+                state = S.BETTING; currentBet = 0; hasBetThisRound = false; hasCashedOut = false;
+                if (animId) { cancelAnimationFrame(animId); animId = null }
+                graphPts = []; drawG();
+                hR.textContent = 'Round #' + roundNum; bpr.textContent = '#' + roundNum;
+                gs.textContent = 'Waiting for Bets'; gs.className = 'gs b'; bcm.classList.remove('s');
+                mv.textContent = 'Place Your Bet'; mv.className = 'mv bet';
+                ml.innerHTML = 'Next round in <span class="hl">8.0s</span>';
+                clearErr();
+                bi.disabled = false; bi.value = Math.min(parseInt(bi.value) || 100, balance);
+                mBtn.textContent = 'Place Bet'; mBtn.className = 'b1 pb'; mBtn.disabled = false; mBtn.onclick = placeBet;
+                document.querySelectorAll('.bq button,.prs button').forEach(b => b.disabled = false);
+                acT.disabled = false; acI.disabled = false; abT.disabled = false; abN.disabled = false;
+                const pc = rndI(12, 48); hP.textContent = pc + ' players'; riP.textContent = pc;
+                updRI();
+                // Auto bet
+                if (abOn && !hasBetThisRound && balance > 0) {
+                    const abAmt = Math.min(parseInt(bi.value) || 100, balance);
+                    setTimeout(() => { if (state === S.BETTING && !hasBetThisRound && abOn) { bi.value = abAmt; placeBet(); abCount++; abS.textContent = abCount + '/' + abMax; if (abCount >= abMax) { abOn = false; abT.classList.remove('on'); abS.textContent = 'Done' } } }, 300);
+                }
+                bettingTime = 8; clearInterval(bettingTm);
+                bettingTm = setInterval(() => {
+                    bettingTime = Math.max(0, bettingTime - 0.1);
+                    ml.innerHTML = 'Next round in <span class="hl">' + bettingTime.toFixed(1) + 's</span>';
+                    if (bettingTime <= 0) { clearInterval(bettingTm); startCountdown() }
+                }, 100);
+            }
+
+            function startCountdown() {
+                hashToCrash(hash)
+                if (state !== S.BETTING) return;
+                state = S.COUNTDOWN;
+                gs.textContent = 'Starting...'; gs.className = 'gs c';
+                mBtn.textContent = 'Betting Closed'; mBtn.className = 'b1 bc2'; mBtn.disabled = true;
+                acT.disabled = true; acI.disabled = true; abT.disabled = true; abN.disabled = true;
+                mv.textContent = 'Round Starting'; mv.className = 'mv wait';
+                countVal = 3; cdn.textContent = '3'; cdo.classList.add('s');
+                playCountdown();
+                clearInterval(countTm);
+                countTm = setInterval(() => {
+                    countVal--;
+                    if (countVal > 0) { cdn.textContent = countVal; playCountdown() }
+                    else { clearInterval(countTm); cdo.classList.remove('s'); startRound() }
+                }, 800);
+            }
+
+            function startRound() {
+                state = S.RUNNING; currentMult = 1.00; crashCheckMult = 1.00; startTime = performance.now();
+                graphPts = [{ x: 0, y: 1.00 }];
+                document.querySelector('.gp').className = 'gp flying';
+                gs.textContent = 'Flying'; gs.className = 'gs f'; bcm.classList.add('s');
+                mv.className = 'mv run'; ml.textContent = 'Cash out before it crashes!';
+                if (hasBetThisRound && !hasCashedOut) {
+                    mBtn.textContent = 'Cash Out ✓'; mBtn.className = 'b1 co'; mBtn.disabled = false; mBtn.onclick = cashOut;
+                } else if (hasBetThisRound && hasCashedOut) {
+                    mBtn.textContent = 'Cashed Out ✓'; mBtn.className = 'b1 cod'; mBtn.disabled = true;
+                } else { mBtn.textContent = 'No Bet Placed'; mBtn.className = 'b1 bc2'; mBtn.disabled = true }
+                const pc = rndI(18, 55); hP.textContent = pc + ' players'; riP.textContent = pc; updRI();
+                if (animId) cancelAnimationFrame(animId);
+                hashCounter++;
+                computeHash(hashCounter);
+                gameLoop();
+            }
+
+            function gameLoop() {
+                const el = (performance.now() - startTime) / 3000;
+                const drift = Math.sin(el * 0.7) * 0.015 + Math.sin(el * 2.1) * 0.008;
+                const rate = 0.38 + drift;
+                const mg = Math.pow(Math.E, el * rate);
+                while (crashCheckMult + 0.01 <= mg) {
+                    crashCheckMult = Math.round((crashCheckMult + 0.01) * 100) / 100;
+                    const surviveProb = (crashCheckMult - 0.01) / crashCheckMult;
+                    if (Math.random() > surviveProb) {
+                        crashPoint = crashCheckMult;
+                        currentMult = crashPoint;
+                        graphPts.push({ x: graphPts.length, y: crashPoint });
+                        doCrash(); return;
+                    }
+                }
+                currentMult = mg; graphPts.push({ x: graphPts.length, y: currentMult });
+                mv.textContent = currentMult.toFixed(2) + 'x'; riE.textContent = el.toFixed(1) + 's';
+                if (currentMult >= 100) mv.className = 'mv ultra';
+                else if (currentMult >= 10) mv.className = 'mv high';
+                else mv.className = 'mv run';
+                if (hasBetThisRound && !hasCashedOut && acOn && currentMult >= acVal) { cashOut() }
+                drawG(); animId = requestAnimationFrame(gameLoop);
+            }
+
+            function cashOut() {
+                if (state !== S.RUNNING || hasCashedOut) return;
+                hasCashedOut = true;
+                const win = Math.floor(currentBet * currentMult), prof = win - currentBet;
+                balance += win; updBal(); sessionPnl += prof;
+                if (win > biggestWin) biggestWin = win;
+                if (currentMult > biggestMult) biggestMult = currentMult;
+                mBtn.textContent = 'Cashed Out ✓'; mBtn.className = 'b1 cod'; mBtn.disabled = true;
+                ml.innerHTML = 'You cashed out at <span class="co">' + currentMult.toFixed(2) + 'x</span> — Round continues';
+                showNotif('w', 'Cashed Out!', '₦' + fmtInt(win) + ' at ' + currentMult.toFixed(2) + 'x (+₦' + fmtInt(prof) + ')');
+                showToast('+₦' + fmtInt(win), 'w');
+                addAct('gn', '<strong>You</strong> cashed at <span class="hl">' + currentMult.toFixed(2) + 'x</span> for <span class="wn">₦' + fmtInt(win) + '</span>');
+                spawnP(null, null, '#0ecb81', 16);
+                playCashout();
+                streak = streak < 0 ? 1 : streak + 1; if (streak > bestStreak) bestStreak = streak;
+                stats.wins++; stats.games++;
+                addHistory(currentMult, true); updateStats();
+                pcV.textContent = currentMult.toFixed(2) + 'x'; pcV.className = 'pc-v g';
+                checkAch();
+            }
+
+            function doCrash() {
+                state = S.CRASHED; if (animId) { cancelAnimationFrame(animId); animId = null }
+                document.querySelector('.gp').className = 'gp crashed';
+                mv.textContent = crashPoint.toFixed(2) + 'x'; mv.className = 'mv crash';
+                ml.textContent = 'Crashed!'; gs.textContent = 'Crashed'; gs.className = 'gs cr';
+                mBtn.textContent = 'Crashed at ' + crashPoint.toFixed(2) + 'x'; mBtn.className = 'b1 bc2'; mBtn.disabled = true;
+                bcm.classList.add('s');
+                if (crashPoint > stats.bestCrash) stats.bestCrash = crashPoint;
+                if (crashPoint > biggestMult && !hasCashedOut) biggestMult = crashPoint;
+                if (hasBetThisRound && !hasCashedOut) {
+                    showNotif('l', 'Crashed!', 'Lost ₦' + fmtInt(currentBet) + ' at ' + crashPoint.toFixed(2) + 'x');
+                    showToast('Lost ₦' + fmtInt(currentBet), 'l');
+                    addAct('rd', '<strong>You</strong> lost <span class="ls">₦' + fmtInt(currentBet) + '</span> at ' + crashPoint.toFixed(2) + 'x');
+                    stats.losses++; stats.games++; streak = -Math.abs(streak) - 1; if (Math.abs(streak) > worstStreak) worstStreak = Math.abs(streak);
+                    sessionPnl -= currentBet;
+                    playLoss();
+                } else if (!hasBetThisRound) {
+                    stats.games++; showNotif('i', 'Crashed!', crashPoint.toFixed(2) + 'x');
+                } else { streak = streak < 0 ? 1 : streak + 1; if (streak > bestStreak) bestStreak = streak; playCashout() }
+                addAct('rd', 'Round crashed at <span class="ls">' + crashPoint.toFixed(2) + 'x</span>');
+                if (crashPoint >= 100) addAct('gd', '💥 <strong>ULTRA CRASH</strong> at <span class="hl">' + crashPoint.toFixed(2) + 'x</span>!');
+                if (crashPoint >= 1000) addAct('gd', '🌟 <strong>LEGENDARY</strong> crash at <span class="hl">' + crashPoint.toFixed(2) + 'x</span>!');
+                if (crashPoint >= 1000000) addAct('gd', '👑 <strong>MAXIMUM</strong> crash at <span class="hl">' + crashPoint.toFixed(2) + 'x</span>!');
+                playCrash();
+                stats.totalMult += crashPoint; spawnP(null, null, '#f6465d', 30);
+                addHistory(crashPoint, false); updateStats(); drawG();
+                pcV.textContent = crashPoint.toFixed(2) + 'x'; pcV.className = 'pc-v r';
+                updRI(); checkAch();
+                crashDel = setTimeout(endRound, 2800);
+            }
+
+            function addHistory(mult, wc) {
+                const t = wc ? (mult >= 2 ? 'bw' : 'w') : 'c';
+                history.unshift({ round: roundNum, mult, type: t });
+                if (history.length > 50) history.pop(); updateHI();
+            }
+
+            function updateHI() {
+                const chips = document.getElementById('gChips'), cnt = document.getElementById('hCnt2');
+                if (cnt) cnt.textContent = history.length;
+                if (!chips) return;
+                chips.innerHTML = '';
+                if (!history.length) { chips.innerHTML = '<span style="color:var(--txt3);font-size:10px;padding:4px 0">No rounds</span>'; return }
+                const show = history.slice(-30);
+                show.forEach(h => {
+                    const el = document.createElement('span'); el.className = 'gh-chip ' + h.type;
+                    el.textContent = h.mult.toFixed(2) + 'x';
+                    chips.appendChild(el)
+                });
+            }
+
+            function updateStats() {
+                $('sGames').textContent = stats.games;
+                $('sAvg').textContent = stats.games > 0 ? (stats.totalMult / stats.games).toFixed(2) + 'x' : '1.00x';
+                $('sWR').textContent = stats.games > 0 ? Math.round((stats.wins / stats.games) * 100) + '%' : '0%';
+                $('sBest').textContent = stats.bestCrash.toFixed(2) + 'x';
+                $('sStreak').textContent = Math.max(0, streak);
+                $('sPnl').textContent = (sessionPnl >= 0 ? '+' : '') + fmtInt(sessionPnl);
+                $('sPnl').className = 'sv2' + (sessionPnl >= 0 ? ' gn' : ' rd');
+            }
+
+            function updRI() {
+                riR.textContent = '#' + roundNum;
+                if (state === S.RUNNING) {
+                    riH.textContent = '---'; riH.className = 'ri-v m';
+                    riPH.textContent = prevHash ? shortHash(prevHash) : '---'; riPH.className = 'ri-v m' + (prevHash ? ' gd' : '');
+                } else {
+                    riH.textContent = curHash ? shortHash(curHash) : '---'; riH.className = 'ri-v m' + (curHash ? ' gd' : '');
+                    riPH.textContent = prevHash ? shortHash(prevHash) : '---'; riPH.className = 'ri-v m' + (prevHash ? ' gd' : '');
+                }
+                if (state === S.CRASHED && crashPoint > 0) riE.textContent = ((performance.now() - startTime) / 1000).toFixed(1) + 's';
+                if (state === S.RUNNING) {
+                    const cur = parseInt(hP.textContent) || 0;
+                    const drift2 = Math.round(Math.sin(performance.now() * 0.003) * 2);
+                    hP.textContent = (cur + drift2) + ' players';
+                }
+            }
+
+            function endRound() { clearTimeout(crashDel); roundNum++; startBetPhase() }
+
+            //==================== PLACE BET ====================
+            function placeBet() {
+                clearErr();
+                if (state !== S.BETTING) { showToast('Betting closed', 'e'); return }
+                const amt = parseFloat(bi.value) || 0;
+                if (amt < 1) { showErr('Min bet ₦1'); return }
+                if (amt > balance) {
+                    showErr('Insufficient balance. ₦' + fmtInt(balance) + ' available.');
+                    showNotif('e', 'Insufficient Balance', 'Your balance of ₦' + fmtInt(balance) + ' is too low for ₦' + fmtInt(amt) + '.');
+                    return
+                }
+                if (amt > 1000000) { showErr('Max bet ₦1,000,000'); return }
+                currentBet = amt; balance -= currentBet; updBal();
+                hasBetThisRound = true; hasCashedOut = false;
+                acVal = parseFloat(acI.value) || 2.00;
+                mBtn.textContent = 'Bet Placed ✓'; mBtn.className = 'b1 pb'; mBtn.disabled = true;
+                bi.disabled = true; document.querySelectorAll('.bq button,.prs button').forEach(b => b.disabled = true);
+                addAct('gd', '<strong>You</strong> bet <span class="hl">₦' + fmtInt(currentBet) + '</span>');
+            }
+
+            //==================== AUTO ACTIVITY ====================
+            setInterval(() => {
+                if (state === S.RUNNING) { if (Math.random() < 0.5) fakeAct() }
+                else if (state === S.BETTING) { if (Math.random() < 0.2) fakeAct() }
+            }, 2000);
+
+            setInterval(() => { if (state === S.RUNNING || state === S.CRASHED) updRI() }, 350);
+
+            //==================== INIT ====================
+            window.addEventListener('resize', resizeC);
+            resizeC();
+            document.addEventListener('keydown', e => {
+                if (e.key === 'Enter') {
+                    if (state === S.BETTING) placeBet();
+                    else if (state === S.RUNNING && hasBetThisRound && !hasCashedOut) cashOut();
+                }
+            });
+
+            // Init fair modal seeds on open
+            $('fairModal').addEventListener('click', e => { if (e.target === $('fairModal')) closeFairModal() });
+            $('achModal').addEventListener('click', e => { if (e.target === $('achModal')) closeAchModal() });
+
+            // Preserve preset buttons from first load defaults
+            setTimeout(() => {
+                try { const s = JSON.parse(localStorage.getItem('crashPresets')); if (s && Array.isArray(s) && s.length > 0) savedPresets = s; updatePresets() } catch (e) { }
+            }, 100);
+
+            // Auto-save presets
+            setInterval(() => {
+                try { localStorage.setItem('crashPresets', JSON.stringify(savedPresets)) } catch (e) { }
+            }, 5000);
+
+            // Achievement auto-save
+            setInterval(() => {
+                try { localStorage.setItem('crashAchs', JSON.stringify(unlockedAchs)) } catch (e) { }
+            }, 10000);
+        </script>
+</body>
+
+</html>
